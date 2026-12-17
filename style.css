@@ -250,8 +250,9 @@
     }
 
     .header-logo-img {
-      height: 52px;
+      height: clamp(56px, 5.5vw, 68px);
       width: auto;
+      max-width: 220px;
       display: block;
       filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
     }
@@ -267,8 +268,9 @@
     }
 
     .footer-logo-img {
-      height: 62px;
+      height: clamp(74px, 7.5vw, 96px);
       width: auto;
+      max-width: 240px;
       display: block;
       filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
     }
@@ -371,28 +373,7 @@
       transform: translateY(-1px);
     }
 
-    .header-circle-btn {
-      width: 42px;
-      height: 42px;
-      min-width: 42px;
-      border-radius: 50%;
-      border: 1px solid rgba(197, 168, 128, 0.35);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--gold-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all var(--transition-normal);
-    }
-
-    .header-circle-btn:hover {
-      background: rgba(197, 168, 128, 0.15);
-      border-color: var(--gold-light);
-      color: #ffffff;
-      transform: scale(1.06);
-    }
-
+    /* BOTÃO HAMBURGUER (SOMENTE MOBILE) */
     .mobile-menu-toggle {
       display: none;
       flex-direction: column;
@@ -425,7 +406,7 @@
       transform: translateY(-7px) rotate(-45deg);
     }
 
-    /* MENU MOBILE DRAWER */
+    /* MENU MOBILE GAVETA */
     .mobile-drawer {
       position: fixed;
       top: 0;
@@ -453,6 +434,8 @@
       padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
+
+
 
     /* ==========================================================================
        SEÇÃO 2: BANNER PRINCIPAL (HERO SECTION & STATS BAR)
@@ -1715,14 +1698,11 @@
     }
 
     @media (max-width: 1024px) {
-      .header-nav-center, .header-circle-btn {
+      .header-nav-center {
         display: none;
       }
       .mobile-menu-toggle {
         display: flex;
-      }
-      .hero-top-badge {
-        display: none;
       }
       .scroll-indicator {
         display: none;
@@ -1803,10 +1783,525 @@
         height: 76px;
       }
       .header-logo-img {
-        height: 42px;
+        height: 50px;
+      }
+      .footer-logo-img {
+        height: 72px;
       }
       .btn-header-cta {
         padding: 8px 16px;
         font-size: 0.7rem;
+      }
+    }
+
+    /* ==========================================================================
+       CORREÇÕES RESPONSIVAS — DESKTOP / TABLET / MOBILE
+       Bloco aditivo: preserva a identidade visual, o conteúdo e as funções.
+       Ordem decrescente de largura para que a faixa menor sempre vença.
+       ========================================================================== */
+
+    /* --- 1. Remove o piso de largura intrínseca que causava rolagem horizontal
+           abaixo de ~382px. O culpado era a largura padrão do <input> (size=20),
+           que fixava a coluna de contato em 334px. --- */
+    .hero-stats-bar,
+    .differentials-grid,
+    .services-grid,
+    .featured-layout,
+    .projects-column-stack,
+    .process-pipeline,
+    .team-grid,
+    .testimonials-grid,
+    .contact-layout,
+    .about-grid,
+    .footer-top-grid {
+      min-width: 0;
+    }
+
+    .contact-layout > *,
+    .about-grid > *,
+    .featured-layout > *,
+    .footer-top-grid > *,
+    .hero-stats-bar > * {
+      min-width: 0;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* O e-mail (27 caracteres sem espaço) não quebrava e segurava a coluna
+       de contato em 220px, transbordando abaixo de 340px. */
+    .contact-card-content a,
+    .contact-card-content p,
+    .footer-contact-item a,
+    .footer-contact-item {
+      overflow-wrap: anywhere;
+    }
+
+    /* --- 2. Alturas de viewport estáveis em navegador móvel (barra de URL). --- */
+    .hero-section {
+      min-height: 100svh;
+    }
+
+    .mobile-drawer {
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: max(40px, env(safe-area-inset-bottom));
+      visibility: hidden;
+      transition: right var(--transition-normal), visibility 0s linear 0.35s;
+    }
+
+    .mobile-drawer.open {
+      visibility: visible;
+      transition: right var(--transition-normal), visibility 0s linear 0s;
+    }
+
+    /* A gaveta não existe no desktop: fora do fluxo e fora da ordem de tabulação. --- */
+    @media (min-width: 1101px) {
+      .mobile-drawer {
+        display: none;
+      }
+    }
+
+    /* --- 3b. O menu horizontal só entra quando realmente cabe. Entre 1025px e
+           ~1100px o conjunto logo + 7 itens + CTA somava mais que a largura
+           disponível e empurrava o CTA para fora do header. --- */
+    @media (max-width: 1100px) {
+      .header-nav-center {
+        display: none;
+      }
+      .mobile-menu-toggle {
+        display: flex;
+      }
+    }
+
+    /* --- 3. Botão flutuante respeita a área segura (notch / barra de gestos). --- */
+    .whatsapp-floating {
+      bottom: max(28px, env(safe-area-inset-bottom));
+      right: max(28px, env(safe-area-inset-right));
+    }
+
+    /* --- 4. Faixa tablet larga (≤1100px): evita colunas estreitas demais. --- */
+    @media (max-width: 1100px) {
+      .hero-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .services-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* --- 5. Faixa tablet estreita (≤860px): títulos de card deixavam de caber
+           em 3 colunas (.diff-title precisa de 153px, .step-title de 143px). --- */
+    @media (max-width: 860px) {
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .differentials-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .process-pipeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      /* Texto de apoio sobe acima de 14px onde a leitura é por toque. */
+      .service-desc {
+        font-size: 0.95rem;
+      }
+      .step-desc {
+        font-size: 0.92rem;
+      }
+      .diff-desc {
+        font-size: 0.9rem;
+      }
+      .team-role {
+        font-size: 0.9rem;
+      }
+      .schedule-item {
+        font-size: 0.9rem;
+      }
+      .project-specs {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* --- 5b. Qualquer aparelho de ponteiro grosso (toque/caneta), em qualquer
+           largura: campos a 16px impedem o zoom automático do iOS no foco. --- */
+    @media (pointer: coarse) {
+      .form-input,
+      .form-select,
+      .form-textarea {
+        font-size: 16px;
+      }
+    }
+
+    /* --- 6. Alvos de toque ≥44px e campos a 16px (impede o zoom automático do
+           iOS ao focar um input). Vale para todo contexto sem mouse fino. --- */
+    @media (max-width: 1100px) {
+      .mobile-menu-toggle {
+        width: 44px;
+        height: 44px;
+        padding: 10px 6px;
+        margin-right: -6px;
+      }
+      .btn-header-cta {
+        min-height: 44px;
+      }
+      .mobile-drawer .nav-link {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .form-input,
+      .form-select,
+      .form-textarea {
+        font-size: 16px;
+      }
+      .faq-question-btn {
+        min-height: 44px;
+      }
+    }
+
+    /* --- 7. Mobile (≤600px): coluna única e texto de apoio acima de 14px. --- */
+    @media (max-width: 600px) {
+      .hero-stats-bar {
+        grid-template-columns: 1fr;
+      }
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+      .differentials-grid {
+        grid-template-columns: 1fr;
+      }
+      .process-pipeline {
+        grid-template-columns: 1fr;
+      }
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-section {
+        padding-top: 108px;
+      }
+    }
+
+    /* --- 8. Telas muito estreitas (≤480px): o CTA do header cede espaço ao
+           hambúrguer. A mesma ação continua disponível na gaveta, no hero, na
+           seção de contato e no botão flutuante do WhatsApp. --- */
+    @media (max-width: 480px) {
+      .btn-header-cta {
+        display: none;
+      }
+    }
+
+    /* --- 9. Celular deitado: o hero deixa de reservar a tela inteira. --- */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hero-section {
+        min-height: auto;
+        padding-top: 104px;
+        padding-bottom: 40px;
+      }
+      .hero-content {
+        margin-bottom: 28px;
+      }
+      .scroll-indicator {
+        display: none;
+      }
+      .mobile-drawer {
+        padding-top: 76px;
+        gap: 12px;
+      }
+    }
+
+    /* --- 10. Sem hover disponível (toque): o estado elevado não fica preso
+            após o tap. A identidade do hover permanece onde há mouse. --- */
+    @media (hover: none) {
+      .service-card:hover,
+      .team-card:hover,
+      .testimonial-card:hover,
+      .diff-card:hover,
+      .process-step-card:hover,
+      .btn-gold:hover,
+      .btn-outline-gold:hover {
+        transform: none;
+      }
+      .service-card:hover .service-thumb img,
+      .team-card:hover .team-photo img,
+      .project-card:hover img {
+        transform: none;
+      }
+      .project-card:hover .project-arrow-circle {
+        transform: none;
+      }
+    }
+
+    /* ==========================================================================
+       MOVIMENTO — MICROINTERAÇÕES E ENTRADA DE CONTEÚDO
+       Tese: um momento autoral (a montagem dos módulos, na seção Processo) e
+       estados de apoio discretos. Tudo em transform/opacity, exceto o painel
+       do FAQ, que usa grid-template-rows em vez de max-height.
+       ========================================================================== */
+
+    :root {
+      --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Âncoras param abaixo do header fixo em vez de sob ele. */
+    section[id] {
+      scroll-margin-top: 110px;
+    }
+
+    @media (max-width: 600px) {
+      section[id] {
+        scroll-margin-top: 90px;
+      }
+    }
+
+    /* --- 1. ENTRADA DE CONTEÚDO -------------------------------------------
+       Só itens de grade, que já são listas. Títulos de seção não entram:
+       a alternância de registro já os anuncia, e nove entradas idênticas
+       seriam exatamente o ruído que se quer evitar.
+       O estado oculto só existe quando o JS marcou .motion-ready, então
+       sem JS a página aparece inteira. --------------------------------------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .motion-ready .diff-card,
+      .motion-ready .service-card,
+      .motion-ready .project-card,
+      .motion-ready .team-card,
+      .motion-ready .testimonial-card,
+      .motion-ready .featured-intro,
+      .motion-ready .about-media-wrapper,
+      .motion-ready .contact-card-box,
+      .motion-ready .contact-form-wrapper {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.55s var(--ease-settle), transform 0.55s var(--ease-settle);
+      }
+
+      /* O Processo desce para a posição: é assim que um módulo é assentado. */
+      .motion-ready .process-step-card {
+        opacity: 0;
+        transform: translateY(-14px);
+        transition: opacity 0.5s var(--ease-settle), transform 0.5s var(--ease-settle);
+      }
+
+      .motion-ready .is-in {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* Escalonamento com teto de 6 passos — 360ms no total, nunca mais. */
+      .motion-ready .diff-card:nth-child(2),
+      .motion-ready .service-card:nth-child(2),
+      .motion-ready .team-card:nth-child(2),
+      .motion-ready .testimonial-card:nth-child(2),
+      .motion-ready .process-step-card:nth-child(2) { transition-delay: 0.06s; }
+      .motion-ready .diff-card:nth-child(3),
+      .motion-ready .service-card:nth-child(3),
+      .motion-ready .team-card:nth-child(3),
+      .motion-ready .testimonial-card:nth-child(3),
+      .motion-ready .process-step-card:nth-child(3) { transition-delay: 0.12s; }
+      .motion-ready .diff-card:nth-child(4),
+      .motion-ready .service-card:nth-child(4),
+      .motion-ready .team-card:nth-child(4),
+      .motion-ready .process-step-card:nth-child(4) { transition-delay: 0.18s; }
+      .motion-ready .diff-card:nth-child(5),
+      .motion-ready .process-step-card:nth-child(5) { transition-delay: 0.24s; }
+      .motion-ready .diff-card:nth-child(6) { transition-delay: 0.30s; }
+
+      /* --- O MOMENTO FOCAL: o trilho de montagem atrás das cinco etapas.
+         Só onde as cinco estão lado a lado; em grade quebrada não há linha. */
+      @media (min-width: 1101px) {
+        .process-pipeline {
+          position: relative;
+        }
+
+        .process-pipeline::after {
+          content: '';
+          position: absolute;
+          top: 60px;
+          left: 10%;
+          right: 10%;
+          height: 1px;
+          background: linear-gradient(90deg,
+            rgba(197, 168, 128, 0) 0%,
+            rgba(197, 168, 128, 0.45) 15%,
+            rgba(197, 168, 128, 0.45) 85%,
+            rgba(197, 168, 128, 0) 100%);
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 0.9s var(--ease-settle);
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .process-pipeline.is-in::after {
+          transform: scaleX(1);
+        }
+
+        .process-step-card {
+          position: relative;
+          z-index: 2;
+        }
+      }
+
+      /* Gaveta: os links entram como a lista que são, com teto curto. */
+      .mobile-drawer.open .mobile-link {
+        animation: drawerLink 0.32s var(--ease-settle) both;
+      }
+      .mobile-drawer.open .mobile-link:nth-child(2) { animation-delay: 0.03s; }
+      .mobile-drawer.open .mobile-link:nth-child(3) { animation-delay: 0.06s; }
+      .mobile-drawer.open .mobile-link:nth-child(4) { animation-delay: 0.09s; }
+      .mobile-drawer.open .mobile-link:nth-child(5) { animation-delay: 0.12s; }
+      .mobile-drawer.open .mobile-link:nth-child(6) { animation-delay: 0.15s; }
+      .mobile-drawer.open .mobile-link:nth-child(n+7) { animation-delay: 0.18s; }
+
+      @keyframes drawerLink {
+        from { opacity: 0; transform: translateX(14px); }
+        to   { opacity: 1; transform: none; }
+      }
+    }
+
+    /* --- 2. FEEDBACK DE BOTÃO ----------------------------------------------
+       O pressionar não existia. 120ms, rápido o bastante para ler como
+       resposta e não como latência. --------------------------------------- */
+    .btn,
+    .btn-header-cta,
+    .form-submit-btn,
+    .mobile-menu-toggle,
+    .whatsapp-pulse-btn {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active,
+    .btn-header-cta:active,
+    .form-submit-btn:active {
+      transform: translateY(0) scale(0.975);
+      transition: transform 0.12s var(--ease-press);
+    }
+
+    .whatsapp-pulse-btn:active {
+      transform: scale(0.94);
+      transition: transform 0.12s var(--ease-press);
+    }
+
+    /* Anel de foco do sistema. O reset global zera o outline de todo botão,
+       o que deixava os gatilhos do FAQ, o hambúrguer e o botão de envio sem
+       nenhum indicador de teclado. */
+    .btn:focus-visible,
+    .btn-header-cta:focus-visible,
+    .form-submit-btn:focus-visible,
+    .faq-question-btn:focus-visible,
+    .mobile-menu-toggle:focus-visible,
+    .whatsapp-pulse-btn:focus-visible,
+    .nav-link:focus-visible,
+    .header-logo-link:focus-visible,
+    .footer-logo-link:focus-visible,
+    .social-btn:focus-visible,
+    .contact-card-content a:focus-visible,
+    .footer-link-item:focus-visible {
+      outline: 2px solid var(--gold-primary);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* --- 3. FAQ: grid-template-rows no lugar de max-height ------------------
+       max-height anima uma propriedade de layout e obrigava o JS a ler
+       scrollHeight a cada clique. A grade anima sem medir nada e sem número
+       mágico, então respostas longas abrem na altura certa. ------------------ */
+    .faq-answer-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      max-height: none;
+      transition: grid-template-rows 0.4s var(--ease-settle);
+    }
+
+    .faq-item.active .faq-answer-panel {
+      grid-template-rows: 1fr;
+    }
+
+    /* O item da grade não pode ter padding próprio: o padding não encolhe
+       junto com a trilha 0fr e deixava 24px de altura residual no estado
+       fechado. Ele passa para o wrapper interno. */
+    .faq-answer-panel > .faq-answer-content {
+      min-height: 0;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .faq-answer-inner {
+      padding: 0 26px 24px;
+      opacity: 0;
+      transition: opacity 0.3s var(--ease-settle) 0.05s;
+    }
+
+    .faq-item.active .faq-answer-inner {
+      opacity: 1;
+    }
+
+    /* --- 4. PAUSA DE LAÇOS FORA DA TELA ------------------------------------ */
+    .hero-bg-media img {
+      animation-play-state: running;
+    }
+
+    .hero-section.is-offscreen .hero-bg-media img,
+    .hero-section.is-offscreen .mouse-wheel {
+      animation-play-state: paused;
+    }
+
+    /* --- 5. MOVIMENTO REDUZIDO ---------------------------------------------
+       Menos e mais gentil, não desligado: o deslocamento espacial sai, a
+       opacidade e as mudanças de estado ficam, porque elas carregam
+       significado. Os laços infinitos param. ------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg-media img,
+      .mouse-wheel,
+      .whatsapp-pulse-btn::before {
+        animation: none !important;
+      }
+
+      .process-pipeline::after {
+        transform: scaleX(1);
+        transition: none;
+      }
+
+      .service-card:hover,
+      .team-card:hover,
+      .testimonial-card:hover,
+      .diff-card:hover,
+      .process-step-card:hover,
+      .project-card:hover img,
+      .btn:hover,
+      .btn-outline-gold:hover,
+      .btn-header-cta:hover,
+      .service-card:hover .service-thumb img,
+      .team-card:hover .team-photo img {
+        transform: none;
+      }
+
+      .btn:active,
+      .btn-header-cta:active,
+      .form-submit-btn:active,
+      .whatsapp-pulse-btn:active {
+        transform: none;
+        opacity: 0.75;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.12s !important;
+        scroll-behavior: auto !important;
       }
     }
